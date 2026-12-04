@@ -4,11 +4,17 @@ import pandas as pd
 from sklearn.compose import ColumnTransformer
 from sklearn.impute import SimpleImputer
 from sklearn.linear_model import LogisticRegression
-from sklearn.metrics import classification_report, confusion_matrix
 from sklearn.model_selection import train_test_split
 from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import OneHotEncoder, StandardScaler
 
+
+from sklearn.metrics import (
+    classification_report,
+    confusion_matrix,
+    precision_score,
+    recall_score,
+)
 
 def main():
     # 1. Load the dataset.
@@ -104,7 +110,25 @@ def main():
             target_names=["Stayed", "Churned"],
         )
     )
+        # Get each customer's predicted score for class 1: churned.
+    churn_scores = model.predict_proba(X_validation)[:, 1]
 
+    print("\n--- Threshold comparison ---")
+
+    for threshold in [0.30, 0.40, 0.50, 0.60]:
+        # Flag customers whose scores meet or exceed the threshold.
+        threshold_predictions = (churn_scores >= threshold).astype(int)
+
+        flagged_count = threshold_predictions.sum()
+        precision = precision_score(y_validation, threshold_predictions)
+        recall = recall_score(y_validation, threshold_predictions)
+
+        print(
+            f"Threshold: {threshold:.2f} | "
+            f"Flagged: {flagged_count} | "
+            f"Precision: {precision:.2f} | "
+            f"Recall: {recall:.2f}"
+        )
 
 if __name__ == "__main__":
     main()
