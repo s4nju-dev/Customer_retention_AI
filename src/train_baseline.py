@@ -130,5 +130,20 @@ def main():
             f"Recall: {recall:.2f}"
         )
 
+    # Evaluate the customers with the highest predicted churn scores.
+    results = pd.DataFrame(
+        {
+            "churn_score": churn_scores,
+            "actual_churn": y_validation.to_numpy(),
+        }
+    )
+    top_100 = results.sort_values("churn_score", ascending=False).head(100)
+
+    print("\n--- Top 100 customers ---")
+    print(f"Customers who churned: {top_100['actual_churn'].sum()} out of 100")
+    print(f"Precision@100: {top_100['actual_churn'].mean():.2%}")
+    print(f"Overall validation churn rate: {y_validation.mean():.2%}")
+
+
 if __name__ == "__main__":
     main()
